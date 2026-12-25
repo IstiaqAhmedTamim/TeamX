@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | TeamX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <a class="auth-brand" href="/#shop"><span class="auth-mark">TX</span> TeamX</a>
+    <section class="auth-panel">
+      <div class="auth-intro">
+        <span class="auth-eyebrow">WELCOME BACK</span>
+        <h1>Good to see you again.</h1>
+        <p>Sign in to keep building, track your orders, and get help from our team.</p>
+      </div>
+      <form data-auth="login" class="auth-form">
+        <div class="login-modes" role="group" aria-label="Choose account type">
+          <button type="button" class="is-selected" data-login-mode="customer" aria-pressed="true">Customer</button>
+          <button type="button" data-login-mode="admin" aria-pressed="false">Admin</button>
+        </div>
+        <label><span id="login-identity-label">Email address</span><input name="email" type="text" autocomplete="username" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+        <a class="auth-forgot-password" href="/forgot-password.html">Forgot password?</a>
+        <p class="auth-message" role="status" aria-live="polite"></p>
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="auth-switch">New to TeamX? <a href="/register.html">Create an account</a></p>
+      <a class="auth-back" href="/#shop">← Back to the store</a>
+    </section>
+    <aside class="auth-aside">
+      <div class="auth-aside-content">
+        <span class="auth-eyebrow">YOUR NEXT BUILD STARTS HERE</span>
+        <h2>Parts picked with purpose.</h2>
+        <p>Explore compatible components, save time with the PC Builder, and follow every order from checkout to delivery.</p>
+      </div>
+      <div class="auth-aside-footer">Performance starts with the right parts.</div>
+    </aside>
+  </main>
+  <script src="/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin workspace | TeamX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin-page">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/#shop"><span class="auth-mark">TX</span><span>TeamX<small>ADMIN WORKSPACE</small></span></a>
+    <div class="admin-nav-label">WORKSPACE</div>
+    <nav class="admin-nav" aria-label="Admin workspace">
+      <a href="#dashboard" data-section="dashboard" class="is-active"><span>▦</span>Dashboard</a>
+      <a href="#products" data-section="products"><span>▤</span>Products</a>
+      <a href="#delivery" data-section="delivery"><span>↗</span>Delivery & orders</a>
+      <a href="#feedback" data-section="feedback"><span>☆</span>Feedback</a>
+      <a href="#chat" data-section="chat"><span>◌</span>Customer chat <b id="chat-unread" class="nav-count"></b></a>
+    </nav>
+    <div class="admin-sidebar-bottom">
+      <a href="/#shop">← View storefront</a>
+      <button type="button" id="admin-logout" class="admin-logout">Sign out</button>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div><span class="admin-eyebrow">STORE MANAGEMENT</span><strong id="admin-section-title">Dashboard</strong></div>
+      <div class="admin-user"><a class="admin-account-link" href="/#account" aria-label="Account profile"><span class="admin-avatar">TX</span><span id="admin-user-name">Administrator</span></a><a class="admin-settings-link" href="/#settings" aria-label="Settings" title="Settings">⚙</a></div>
+    </header>
+    <p id="admin-message" role="status" aria-live="polite"></p>
+    <main id="admin-content" class="admin-content"><div class="admin-loading">Loading your workspace…</div></main>
+  </div>
+  <script src="/admin.js"></script>
+</body>
+</html>

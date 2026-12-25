@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | TeamX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <a class="auth-brand" href="/#shop"><span class="auth-mark">TX</span> TeamX</a>
+    <section class="auth-panel">
+      <div class="auth-intro">
+        <span class="auth-eyebrow">JOIN TEAMX</span>
+        <h1>Make room for better builds.</h1>
+        <p>Create your account to check out faster and keep all your orders in one place.</p>
+      </div>
+      <form data-auth="register" class="auth-form">
+        <div class="auth-name-row">
+          <label>First name<input name="firstName" type="text" autocomplete="given-name" maxlength="80" placeholder="First name" required></label>
+          <label>Last name<input name="lastName" type="text" autocomplete="family-name" maxlength="80" placeholder="Last name" required></label>
+        </div>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+880 1XXX-XXXXXX" required></label>
+        <label>Address<input name="address" type="text" autocomplete="street-address" maxlength="500" placeholder="Street address, city" required></label>
+        <label>Birthdate<input name="birthdate" type="date" autocomplete="bday" required></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
+        <p class="auth-message" role="status" aria-live="polite"></p>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login.html">Sign in</a></p>
+      <a class="auth-back" href="/#shop">← Back to the store</a>
+    </section>
+    <aside class="auth-aside">
+      <div class="auth-aside-content">
+        <span class="auth-eyebrow">BUILT AROUND YOUR NEEDS</span>
+        <h2>Your setup. Your way.</h2>
+        <p>Get a personal space for your purchases, delivery updates, and conversations with the TeamX team.</p>
+      </div>
+      <div class="auth-aside-footer">Welcome to a better way to build.</div>
+    </aside>
+  </main>
+  <script src="/auth.js"></script>
+</body>
+</html>
