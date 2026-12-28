@@ -1,4 +1,3 @@
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TABLE users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, username TEXT UNIQUE,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN('customer','admin')));
@@ -21,7 +20,8 @@ CREATE TABLE carts(id SERIAL PRIMARY KEY, user_id INT UNIQUE NOT NULL REFERENCES
 CREATE TABLE cart_items(cart_id INT REFERENCES carts ON DELETE CASCADE, product_id INT REFERENCES products, quantity INT NOT NULL CHECK(quantity>0), PRIMARY KEY(cart_id,product_id));
 CREATE TABLE orders(id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users, idempotency_key TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','paid','processing','shipped','delivered','cancelled')),
-  total INT NOT NULL DEFAULT 0 CHECK(total>=0), shipping_address TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now(), UNIQUE(user_id,idempotency_key));
+  total INT NOT NULL DEFAULT 0 CHECK(total>=0), shipping_address TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now(), UNIQUE(user_id,idempotency_key));
 CREATE TABLE order_items(order_id INT REFERENCES orders, product_id INT REFERENCES products, quantity INT NOT NULL CHECK(quantity>0), unit_price INT NOT NULL, PRIMARY KEY(order_id,product_id));
 CREATE TABLE payments(id SERIAL PRIMARY KEY, order_id INT NOT NULL REFERENCES orders, provider_ref TEXT UNIQUE, amount INT NOT NULL CHECK(amount>0), status TEXT NOT NULL CHECK(status IN('initiated','succeeded','failed')));
 CREATE TABLE conversations(id SERIAL PRIMARY KEY, customer_id INT NOT NULL REFERENCES users, product_id INT REFERENCES products, order_id INT REFERENCES orders);

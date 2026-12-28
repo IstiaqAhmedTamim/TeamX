@@ -1,8 +1,9 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json .
+COPY api/package.json .
 RUN npm install --omit=dev
-COPY src src
-COPY public public
+COPY api/src api/src
+COPY api/public api/public
+COPY db db
 USER node
-CMD ["npm","start"]
+CMD ["node","api/src/server.js"]

@@ -1,22 +1,109 @@
 services:
   db:
     image: postgres:17-alpine
-    environment: { POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: voltforge }
-    volumes: ["./db:/docker-entrypoint-initdb.d:ro", "pgdata:/var/lib/postgresql/data"]
-    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], interval: 3s, retries: 20 }
-  api:
-    build: ./api
+    restart: unless-stopped
     environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      POSTGRES_DB: voltforge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "voltforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - backend
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile.production
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
       DATABASE_URL: "postgres://postgres:${POSTGRES_PASSWORD}@db:5432/voltforge"
-      JWT_SECRET: "${JWT_SECRET}"
-      CORS_ORIGIN: "${CORS_ORIGIN}"
-      APP_BASE_URL: "${APP_BASE_URL:-http://localhost:4000}"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      CORS_ORIGIN: "${CORS_ORIGIN:?Set CORS_ORIGIN in .env}"
+      APP_BASE_URL: "${APP_BASE_URL:?Set APP_BASE_URL in .env}"
+      TRUST_PROXY: "${TRUST_PROXY:-172.30.0.2/32}"
+      ORDER_RESERVATION_TIMEOUT_MINUTES: "${ORDER_RESERVATION_TIMEOUT_MINUTES:-30}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
+      STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-587}"
       SMTP_SECURE: "${SMTP_SECURE:-false}"
       SMTP_USER: "${SMTP_USER:-}"
       SMTP_PASS: "${SMTP_PASS:-}"
       SMTP_FROM: "${SMTP_FROM:-}"
-    ports: ["127.0.0.1:4000:4000"]
-    depends_on: { db: { condition: service_healthy } }
-volumes: { pgdata: {} }
+    expose:
+      - "4000"
+    volumes:
+      - uploads:/app/api/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    networks:
+      - frontend
+      - backend
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      frontend:
+        ipv4_address: "${PROXY_IP:-172.30.0.2}"
+
+  nginx:
+    image: nginx:stable-alpine
+    profiles: ["nginx"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/voltforge.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./deploy/certbot/www:/var/www/certbot:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      frontend:
+        ipv4_address: "${PROXY_IP:-172.30.0.2}"
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: "${PROXY_SUBNET:-172.30.0.0/24}"
+  backend:
+    internal: true

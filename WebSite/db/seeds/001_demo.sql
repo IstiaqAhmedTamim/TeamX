@@ -1,8 +1,14 @@
 INSERT INTO users(email,username,password_hash,role) VALUES
-('admin@voltforge.test','admin',crypt('12345678',gen_salt('bf',10)),'admin'),
-('customer@voltforge.test',NULL,crypt('Customer123!',gen_salt('bf',10)),'customer');
-INSERT INTO profiles(user_id,name) VALUES(1,'Store Admin'),(2,'Demo Customer');
-INSERT INTO categories(slug,name) SELECT s,initcap(s) FROM unnest(ARRAY['cpu','motherboard','ram','gpu','storage','psu','case']) s;
+('admin@voltforge.test','admin','$2a$10$CiMtimBo8FFgRhF39vsyr.pCyBY0.4JK5Wav/BjzlSKQu0Hb/mdLW','admin'),
+('customer@voltforge.test',NULL,'$2a$10$ThYmbF8OrZRUgG3PaE2pf.1YAl4pDeuYr8fr5UtcobyQ8oawF8aIq','customer')
+ON CONFLICT DO NOTHING;
+INSERT INTO profiles(user_id,name)
+SELECT id,CASE email WHEN 'admin@voltforge.test' THEN 'Store Admin' ELSE 'Demo Customer' END
+FROM users WHERE email IN ('admin@voltforge.test','customer@voltforge.test')
+ON CONFLICT(user_id) DO NOTHING;
+INSERT INTO categories(slug,name)
+SELECT s,initcap(s) FROM unnest(ARRAY['cpu','motherboard','ram','gpu','storage','psu','case']) s
+ON CONFLICT(slug) DO NOTHING;
 -- prices are whole BDT (demo values)
 INSERT INTO products(category_id,name,price,stock,rating,specs)
 SELECT c.id,v.name,v.price,10,4.5,v.specs::jsonb FROM (VALUES
@@ -21,4 +27,7 @@ SELECT c.id,v.name,v.price,10,4.5,v.specs::jsonb FROM (VALUES
 ('psu','550W Bronze PSU',5500,'{"wattage":550}'),
 ('psu','750W Gold PSU',10000,'{"wattage":750}'),
 ('case','mATX Airflow Case',4000,'{"forms":["mATX","ITX"]}')
-) v(cat,name,price,specs) JOIN categories c ON c.slug=v.cat;
+) v(cat,name,price,specs) JOIN categories c ON c.slug=v.cat
+WHERE NOT EXISTS (
+  SELECT 1 FROM products p WHERE p.category_id=c.id AND p.name=v.name
+);

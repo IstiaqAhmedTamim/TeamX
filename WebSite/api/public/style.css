@@ -249,6 +249,10 @@ main {
   margin-bottom: 16px;
 }
 
+.stripe-payment { max-width: 640px; margin: 40px auto; }
+.stripe-payment .card { display: grid; gap: 20px; padding: 24px; }
+.stripe-payment button { justify-self: start; min-width: 160px; }
+
 label {
   display: grid;
   gap: 5px;
@@ -614,11 +618,37 @@ button:disabled { opacity: .45; cursor: default; }
 .table-wrap td > strong, .table-wrap td > small { display: block; }
 .table-wrap td small { margin-top: 4px; color: var(--muted); font-size: .72rem; }
 .status-pill { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #eef1f6; color: #475467; font-size: .68rem; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
+.order-tracking { margin: 16px 0; padding: 14px; border-radius: 10px; background: #f7f8fb; }
+.order-tracking h4 { margin: 0 0 12px; }
+.order-timeline { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.order-timeline-event { display: flex; align-items: flex-start; gap: 10px; }
+.order-timeline-marker { width: 9px; height: 9px; flex: 0 0 9px; margin-top: 5px; border-radius: 50%; background: var(--accent); }
+.order-timeline-event div { display: grid; gap: 3px; }
+.order-timeline-event time, .order-timeline-event small { color: var(--muted); font-size: .82rem; }
 .status-pending { background: #fff4d6; color: #855900; }
 .status-paid, .status-processing { background: #e8efff; color: #2548a8; }
 .status-shipped { background: #f0eaff; color: #6841a5; }
 .status-delivered { background: #e5f6ec; color: #167342; }
 .status-cancelled { background: #fff0ee; color: #a3352e; }
+.sales-summary .stat-grid { margin-bottom: 0; }
+.admin-product-list { display: grid; gap: 12px; }
+.admin-product-card { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); gap: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.admin-product-overview { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.admin-product-image { display: grid; place-items: center; flex: 0 0 96px; width: 96px; height: 96px; overflow: hidden; border-radius: 10px; background: #f2f4f7; color: var(--muted); font-size: .72rem; }
+.admin-product-image img { width: 100%; height: 100%; object-fit: cover; }
+.admin-product-meta { min-width: 0; }
+.admin-product-meta .admin-eyebrow { font-size: .62rem; }
+.admin-product-meta h3 { margin: 4px 0; overflow-wrap: anywhere; font-size: 1rem; }
+.admin-product-meta > small { color: var(--muted); font-size: .72rem; }
+.admin-product-meta > small strong { color: var(--ink); }
+.admin-product-edit { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: end; }
+.admin-product-edit label { display: grid; gap: 5px; color: #475467; font-size: .76rem; font-weight: 700; }
+.admin-product-edit label > small { color: var(--muted); font-size: .68rem; font-weight: 400; }
+.admin-product-edit input[type="number"], .admin-product-edit textarea { width: 100%; }
+.admin-product-edit .wide-field { grid-column: 1/-1; }
+.admin-product-edit .availability-toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; }
+.admin-product-edit input[type="checkbox"] { width: auto; min-height: 0; accent-color: var(--blue); }
+.admin-product-edit button { justify-self: start; }
 .admin-empty { display: grid; gap: 5px; justify-items: center; padding: 36px 16px; color: var(--muted); text-align: center; }
 .admin-empty strong { color: var(--ink); }
 .admin-empty span { font-size: .82rem; }
@@ -678,6 +708,7 @@ button:disabled { opacity: .45; cursor: default; }
   .admin-content { padding: 24px 20px 44px; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .dashboard-grid { grid-template-columns: 1fr; }
+  .admin-product-card { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 650px) {
@@ -713,6 +744,8 @@ button:disabled { opacity: .45; cursor: default; }
   .admin-form-grid { grid-template-columns: 1fr; }
   .admin-form-grid .wide-field { grid-column: auto; }
   .admin-card { padding: 15px; }
+  .admin-product-edit { grid-template-columns: 1fr; }
+  .admin-product-edit .wide-field { grid-column: auto; }
   .feedback-top { flex-direction: column; gap: 8px; }
 }
 
@@ -725,6 +758,13 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .builder-hero h1 { margin: 8px 0; font-size: clamp(2rem,4vw,3rem); }
 .builder-hero p { margin: 0; color: var(--muted); }
+.saved-builds { margin-bottom: 22px; padding: 20px; }
+.saved-build-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.saved-build-row h3 { margin: 0 0 4px; font-size: 1rem; }
+.saved-build-row small, .saved-build-row p { color: var(--muted); font-size: .8rem; }
+.saved-build-row p { margin: 8px 0 0; }
+.saved-build-row > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-build-row button { min-height: 36px; padding: 7px 12px; font-size: .76rem; }
 .builder-modes { display: flex; gap: 8px; margin: 0 0 22px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .builder-modes button { min-height: 42px; border-color: transparent; background: transparent; color: #667085; }
 .builder-modes button:hover:not(:disabled) { transform: none; border-color: transparent; background: #eaf0ff; color: var(--blue); }
@@ -762,6 +802,10 @@ button:disabled { opacity: .45; cursor: default; }
 .compatibility-state strong { display: block; margin-bottom: 5px; }
 .compatibility-state ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
 .build-summary-card > button { width: 100%; }
+.saved-build-form { display: grid; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.saved-build-form label { display: grid; gap: 6px; font-size: .8rem; }
+.saved-build-form input, .saved-build-form select { width: 100%; }
+.saved-build-form button { width: 100%; }
 .builder-suggestions { display: grid; gap: 10px; margin: 12px 0; }
 .builder-suggestions[hidden] { display: none; }
 .builder-suggestions > button { width: 100%; }
@@ -813,10 +857,54 @@ button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 480px) {
   .builder-hero { padding: 22px 18px; }
   .builder-modes { display: grid; grid-template-columns: 1fr 1fr; }
+  .saved-build-row { align-items: start; flex-direction: column; }
   .builder-modes button { padding: 8px; font-size: .78rem; }
   .builder-section-heading { align-items: start; flex-direction: column; }
   .component-select-card, .build-summary-card, .suggestion-card { padding: 16px; }
   .component-select-grid, .suggestion-controls, .suggested-parts-grid { grid-template-columns: 1fr; }
   .suggestion-metrics { grid-template-columns: 1fr 1fr; }
   .suggestion-card-heading { align-items: start; flex-direction: column; }
+}
+
+.product-image-link { display: block; position: relative; height: 150px; overflow: hidden; text-decoration: none; }
+.product-image-link .product-art { height: 100%; }
+.product-art[hidden], .product-detail-placeholder[hidden] { display: none; }
+.product-thumbnail { display: block; width: 100%; height: 100%; object-fit: cover; }
+.product-title { color: inherit; text-decoration: none; }
+.product-title:hover { color: var(--blue); }
+.product-breadcrumb { display: flex; gap: 9px; margin-bottom: 16px; color: var(--muted); font-size: .82rem; text-transform: capitalize; }
+.product-detail { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 32px; padding: 28px; }
+.product-detail-media { display: grid; min-height: 340px; place-items: center; overflow: hidden; border-radius: 12px; background: #f3f5f9; }
+.product-detail-media img { width: 100%; height: 100%; max-height: 480px; object-fit: contain; }
+.product-detail-placeholder { display: grid; width: 100%; min-height: 340px; place-items: center; background: linear-gradient(135deg,#f7f9fc,#eaf0ff); color: #7a8cb8; font: 700 1.4rem "Chakra Petch",system-ui,sans-serif; }
+.product-detail-info { align-self: center; }
+.product-detail-info h1 { margin: 8px 0; font-size: clamp(1.8rem,4vw,2.7rem); overflow-wrap: anywhere; }
+.product-detail-rating { color: #896300; font-weight: 800; }
+.product-detail-rating span { color: var(--muted); font-size: .82rem; font-weight: 500; }
+.product-detail-price { display: block; margin-top: 20px; font: 700 1.8rem "Chakra Petch",system-ui,sans-serif; }
+.product-detail-stock { color: var(--green); font-weight: 700; }
+.product-detail-description { margin: 20px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.product-specifications, .product-reviews { margin-top: 20px; }
+.product-specifications h2, .product-reviews h2 { margin-top: 0; }
+.product-specifications dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+.product-specifications dl > div { padding: 12px; border-radius: 9px; background: #f6f8fb; }
+.product-specifications dt { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: capitalize; }
+.product-specifications dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.product-review-list { display: grid; }
+.product-review { padding: 14px 0; border-top: 1px solid var(--line); }
+.product-review > div { display: flex; justify-content: space-between; gap: 12px; }
+.product-review > div span { color: #896300; font-size: .82rem; font-weight: 800; }
+.product-review p { margin: 8px 0 0; color: #475467; white-space: pre-wrap; overflow-wrap: anywhere; }
+.product-image-upload { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 7px; margin-top: 10px; }
+.product-image-upload label { display: grid; gap: 4px; color: #475467; font-size: .7rem; font-weight: 700; }
+.product-image-upload input { width: 100%; min-height: 32px; font-size: .68rem; }
+.product-image-upload button { min-height: 32px; }
+
+@media (max-width: 760px) {
+  .product-detail { grid-template-columns: 1fr; gap: 20px; padding: 18px; }
+  .product-detail-media, .product-detail-placeholder { min-height: 240px; }
+}
+@media (max-width: 480px) {
+  .product-specifications dl { grid-template-columns: 1fr; }
+  .product-image-upload { grid-template-columns: 1fr; }
 }

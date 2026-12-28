@@ -3,7 +3,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
-const bcrypt = require('bcryptjs');
 const { PGlite } = require('@electric-sql/pglite');
 const { PGLiteSocketServer } = require('@electric-sql/pglite-socket');
 
@@ -21,26 +20,6 @@ if (!Number.isInteger(databasePort) || databasePort < 1 || databasePort > 65535)
 async function main() {
   fs.mkdirSync(dataDir, { recursive: true });
   const database = await PGlite.create({ dataDir });
-  const existing = await database.query("SELECT to_regclass('public.users') AS users");
-
-  if (!existing.rows[0].users) {
-    const schemaPath = path.join(root, 'db', '01_schema.sql');
-    const seedPath = path.join(root, 'db', '02_seed.sql');
-    const schema = fs.readFileSync(schemaPath, 'utf8')
-      .replace(/^CREATE EXTENSION IF NOT EXISTS pgcrypto;\s*/m, '');
-    let seed = fs.readFileSync(seedPath, 'utf8');
-
-    for (const password of ['12345678', 'Customer123!']) {
-      const expression = `crypt('${password}',gen_salt('bf',10))`;
-      if (!seed.includes(expression)) throw new Error(`Missing seed hash for ${password}`);
-      seed = seed.replace(expression, `'${bcrypt.hashSync(password, 10)}'`);
-    }
-
-    await database.exec(`BEGIN;\n${schema}\n${seed}\nCOMMIT;`);
-  }
-
-  const catalogPath = path.join(root, 'db', '03_catalog.sql');
-  await database.exec(fs.readFileSync(catalogPath, 'utf8'));
 
   const socket = new PGLiteSocketServer({
     db: database,

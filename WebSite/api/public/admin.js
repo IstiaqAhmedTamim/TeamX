@@ -5,11 +5,21 @@ const categories = ['cpu', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'case'
 const labels = { dashboard: 'Dashboard', products: 'Products', delivery: 'Delivery & orders', feedback: 'Feedback', chat: 'Customer chat' };
 let adminUser, selectedConversation = null, chatPoll, unreadPoll;
 
+function imageSrc(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value, location.origin);
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    return url.origin === location.origin ? `${url.pathname}${url.search}${url.hash}` : url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+
 async function api(path, method = 'GET', body) {
+  const isFormData = body instanceof FormData;
   const response = await fetch(`/api/${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body),
+    headers: isFormData ? {} : { 'Content-Type': 'application/json' },
+    body: isFormData ? body : body && JSON.stringify(body),
   });
   const result = await response.json().catch(() => ({ error: 'The server returned an invalid response' }));
   if (!result.success) throw Object.assign(new Error(result.error || 'Request failed'), { status: response.status });
@@ -51,6 +61,13 @@ async function dashboard() {
   const maxPipeline = Math.max(1, ...pipeline.map(([, count]) => Number(count)));
   $('#admin-content').innerHTML = `<section class="admin-page-heading"><div><span class="admin-eyebrow">OVERVIEW</span><h1>Good day, ${escapeHtml(adminUser.name || 'Admin')}.</h1><p>Here’s what’s happening with your store.</p></div><a class="button-link" href="/#shop">Open storefront</a></section>
     <div class="stat-grid">${stat('Total products', summary.total_products, `${summary.active_products} active listings`, 'stat-blue')}${stat('Open orders', summary.open_orders, `${summary.total_orders} all-time orders`, 'stat-amber')}${stat('Delivered', summary.delivered_orders, 'Orders completed', 'stat-green')}${stat('Sales revenue', money(summary.revenue), 'Paid and fulfilled orders', 'stat-purple')}</div>
+    <section class="admin-card sales-summary"><div class="section-heading"><div><h2>Sales</h2><p>Totals use recorded paid dates; legacy payment dates may be unavailable.</p></div></div>
+      <div class="stat-grid stat-grid-compact">
+        ${stat('Today', money(summary.today_sales), `${Number(summary.today_orders).toLocaleString()} paid orders`, 'stat-green')}
+        ${stat('This week', money(summary.week_sales), `${Number(summary.week_orders).toLocaleString()} paid orders`, 'stat-blue')}
+        ${stat('This month', money(summary.month_sales), `${Number(summary.month_orders).toLocaleString()} paid orders`, 'stat-purple')}
+      </div>
+    </section>
     <div class="dashboard-grid"><section class="admin-card"><div class="section-heading"><div><h2>Recent orders</h2><p>Latest activity from your customers</p></div><a href="#delivery">View all</a></div>${orderRows(summary.recentOrders)}</section>
     <section class="admin-card quick-actions"><h2>Store health</h2><p>Keep an eye on inventory and customer support.</p>
       <div class="health-row"><span>Low-stock products</span><strong class="${Number(summary.low_stock) ? 'text-warning' : 'text-success'}">${summary.low_stock}</strong></div>
@@ -65,19 +82,37 @@ async function productsPage() {
   const products = await api('admin/products');
   $('#admin-content').innerHTML = `<section class="admin-page-heading"><div><span class="admin-eyebrow">CATALOG</span><h1>Product management</h1><p>Update prices, stock levels, and storefront availability.</p></div></section>
     <section class="admin-card"><div class="section-heading"><div><h2>All products</h2><p>${products.length} products in your catalog</p></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Availability</th><th>Update</th></tr></thead><tbody>${products.map(product => `<tr><td><strong>${escapeHtml(product.name)}</strong><small>Product #${product.id}</small></td><td colspan="4"><form data-form="edit" data-id="${product.id}" class="product-edit">
-        <label class="visually-hidden">Price<input name="price" type="number" min="1" value="${product.price}" required></label>
-        <span class="${product.stock < 5 ? 'text-warning' : ''}">${product.stock} in stock${product.stock < 5 ? ' · Low' : ''}</span>
-        <label class="availability-toggle"><input name="active" type="checkbox" ${product.active ? 'checked' : ''}> For sale</label>
-        <label class="visually-hidden">Stock change<input name="addStock" type="number" value="0" aria-label="Stock adjustment"></label>
-        <button class="button-secondary">Save</button>
-      </form></td></tr>`).join('')}</tbody></table></div></section>
+      <div class="admin-product-list">${products.map(product => {
+    const image = imageSrc(product.image_url);
+    const stock = Number(product.stock);
+    return `<article class="admin-product-card">
+      <div class="admin-product-overview">
+        <div class="admin-product-image">${image ? `<img src="${escapeHtml(image)}" alt="">` : '<span>No image</span>'}</div>
+        <div class="admin-product-meta"><span class="admin-eyebrow">${escapeHtml(product.category)}</span>
+          <h3>${escapeHtml(product.name)}</h3><small>Product #${product.id} · <strong class="${stock < 5 ? 'text-warning' : ''}">${stock.toLocaleString()} in stock</strong></small>
+        <form data-form="upload-image" data-id="${product.id}" class="product-image-upload">
+          <label>Product image<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+          <button class="button-secondary">Upload image</button>
+        </form>
+        </div>
+      </div>
+      <form data-form="edit" data-id="${product.id}" class="admin-product-edit">
+        <label>Price (BDT)<input name="price" type="number" min="1" value="${product.price}" required></label>
+        <label>Stock adjustment<input name="addStock" type="number" min="${-Math.min(stock, 100000)}" max="100000" step="1" value="0" required>
+          <small>Use a negative number to remove stock.</small></label>
+        <label class="availability-toggle"><input name="active" type="checkbox" ${product.active ? 'checked' : ''}> Available for sale</label>
+        <label class="wide-field">Description<textarea name="description" maxlength="1000" rows="3">${escapeHtml(product.description)}</textarea></label>
+        <button class="button-secondary">Save product</button>
+      </form>
+    </article>`;
+  }).join('')}</div></section>
     <section class="admin-card create-product"><div class="section-heading"><div><h2>Add a product</h2><p>Required specs depend on the selected component type.</p></div></div>
       <form data-form="create" class="admin-form-grid">
         <label>Product name<input name="name" required></label>
         <label>Category<select name="category">${categories.map(category => `<option value="${category}">${category.toUpperCase()}</option>`).join('')}</select></label>
         <label>Price (BDT)<input name="price" type="number" min="1" required></label>
         <label>Starting stock<input name="stock" type="number" min="0" value="0" required></label>
+        <label class="wide-field">Description<textarea name="description" maxlength="1000" rows="3"></textarea></label>
         <label class="wide-field">Compatibility specs (JSON)<textarea name="specs" rows="3" placeholder='{"socket":"AM5","watts":65,"score":70}' required></textarea></label>
         <button>Add product</button>
       </form>
@@ -179,8 +214,10 @@ document.addEventListener('click', async event => {
   if (statusButton) {
     statusButton.disabled = true;
     try {
-      await api(`admin/orders/${statusButton.dataset.id}`, 'PATCH', { status: statusButton.dataset.orderStatus });
-      notify('Order status updated.');
+      const result = await api(`admin/orders/${statusButton.dataset.id}`, 'PATCH', { status: statusButton.dataset.orderStatus });
+      if (result.emailStatus === 'sent') notify('Order status updated and customer notified.');
+      else if (result.emailStatus === 'not_configured') notify('Order status updated; email is not configured.', true);
+      else notify('Order status updated, but email delivery failed. Check server logs.', true);
       await renderSection('delivery');
     } catch (error) {
       notify(error.message, true);
@@ -208,8 +245,13 @@ document.addEventListener('submit', async event => {
         price: Number(data.price),
         addStock: Number(data.addStock || 0),
         active: data.active === 'on',
+        description: data.description,
       });
-      notify('Product updated.');
+      notify('Product details and inventory updated.');
+      await renderSection('products');
+    } else if (form.dataset.form === 'upload-image') {
+      await api(`admin/products/${form.dataset.id}/image`, 'POST', new FormData(form));
+      notify('Product image uploaded.');
       await renderSection('products');
     } else if (form.dataset.form === 'create') {
       let specs;
