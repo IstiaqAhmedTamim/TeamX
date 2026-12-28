@@ -1,0 +1,120 @@
+1/ In the VoltForge project, implement automatic release of reserved stock for unpaid orders.
+
+Requirements:
+- Add a new status or use the existing 'pending' status
+- Create a background job / interval that runs every 5–10 minutes
+- Find all orders that are still 'pending' and older than 30 minutes
+- Restore the stock of every item in those orders
+- Mark the order as 'cancelled' with a reason like "Payment timeout"
+- Use a database transaction so stock is never double-released
+- Add a new column `expires_at` or `reserved_until` on the orders table if needed
+- Put the job in a separate file (e.g. src/jobs/releaseStock.js) and start it from server.js
+- Make the timeout configurable via environment variable (default 30 minutes)
+
+Show me the full code changes needed.
+
+2/ Add Stripe payment support to the VoltForge checkout flow.
+
+Requirements:
+- Install stripe package
+- Create POST /api/checkout/create-payment-intent that:
+  - Creates an order in 'pending' status (keep existing stock reservation)
+  - Creates a Stripe PaymentIntent
+  - Returns client_secret
+- Create a webhook endpoint POST /api/webhooks/stripe
+  - Verify Stripe signature
+  - On payment_intent.succeeded → mark order as 'paid' and set status to 'processing'
+  - On payment_intent.payment_failed → cancel the order and release stock
+- Update the frontend checkout to use Stripe Elements (or Stripe Checkout)
+- Add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET to .env.example
+- Keep the existing Idempotency-Key logic
+
+Show the complete backend + frontend changes.
+
+3/ Add product detail pages and image support.
+
+Requirements:
+- Create a new page product.html?id=123 (or /product/:id route)
+- Show full product name, price, description, stock, rating, specs, and reviews
+- Allow customers to write a review only if they have purchased the product
+- Add image upload for admin (store images in /public/uploads or use a simple base64 for demo)
+- Update product list cards to show thumbnail and link to the detail page
+- Update the products table usage so image_url is actually used
+- Keep the existing API style (success/data format)
+
+Implement both backend endpoints and frontend page.
+
+4/ Implement a proper server-side shopping cart.
+
+Requirements:
+- Use the existing carts and cart_items tables
+- Endpoints:
+  - GET /api/cart
+  - POST /api/cart/items (add or update quantity)
+  - PATCH /api/cart/items/:productId
+  - DELETE /api/cart/items/:productId
+  - POST /api/cart/clear
+- Cart should be tied to the logged-in user
+- On checkout, use the server cart instead of receiving items from the client
+- Sync the frontend cart UI with the server cart
+- Handle stock validation when adding items
+
+Show full backend + frontend implementation.
+
+5/ Implement saved PC builds feature.
+
+Requirements:
+- Use the existing pc_builds and pc_build_items tables
+- Logged-in users can save the current builder configuration
+- Name the build and optionally choose use case
+- List of saved builds on the profile / builder page
+- Ability to load a saved build back into the builder
+- Ability to delete a saved build
+- Keep the same response format as the rest of the API
+
+6/ Improve security of the VoltForge API.
+
+Requirements:
+- Apply rate limiting to all important routes (products, builder, checkout, reviews, chat)
+- Different limits for authenticated vs anonymous users
+- Add a simple refresh token system or increase JWT expiry to 7 days + short access token
+- Add basic Content-Security-Policy via helmet
+- Validate and sanitize all user inputs more strictly
+- Prevent enumeration on forgot-password (already mostly done)
+- Add request logging for suspicious activity
+
+7/ Replace the current ALTER TABLE startup hacks with a proper migration system.
+
+Requirements:
+- Create a simple migration runner (no external library if possible, or use node-pg-migrate)
+- Move all schema changes into numbered migration files
+- On server start, run pending migrations automatically
+- Keep the seed data separate
+- Make it safe to run multiple times
+
+8/ Prepare the project for production deployment.
+
+Requirements:
+- Update docker-compose.yml for production (remove 127.0.0.1 binding, add restart policies)
+- Add a production Dockerfile that is multi-stage and smaller
+- Add an example Nginx reverse proxy config for HTTPS
+- Make sure the app respects TRUST_PROXY
+- Add healthcheck to the API service
+- Document the exact steps to deploy on a VPS (Ubuntu + Docker + Caddy or Nginx)
+
+9/ Add proper order tracking and email notifications.
+
+Requirements:
+- Customer can see full order history with status timeline
+- When order status changes (paid → processing → shipped → delivered), send an email
+- Use the existing nodemailer setup
+- Add email templates (simple HTML)
+- Admin can update order status from the admin panel
+
+10/ Improve the admin panel significantly.
+
+Requirements:
+- Better product management (edit description, upload image, manage stock properly)
+- Order management with status change buttons
+- Simple dashboard with sales stats (today, this week, this month)
+- Ability to reply to customer chats from admin
